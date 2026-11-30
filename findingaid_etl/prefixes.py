@@ -13,6 +13,7 @@ IISGV = Namespace(BASE + "vocab/")
 DATASET = Namespace(ID + "dataset/")
 
 SDO = Namespace("https://schema.org/")
+RICO = Namespace("https://www.ica.org/standards/RiC/ontology#")
 RICO_RECORD_SET_TYPES = Namespace("https://www.ica.org/standards/RiC/vocabularies/recordSetTypes#")
 LOC_ISO639_2 = Namespace("http://id.loc.gov/vocabulary/iso639-2/")
 
@@ -23,6 +24,7 @@ NAMESPACE_BINDINGS = {
     "iisgv": IISGV,
     "dataset": DATASET,
     "sdo": SDO,
+    "rico": RICO,
     "ricrst": RICO_RECORD_SET_TYPES,
     "iso639-2": LOC_ISO639_2,
 }

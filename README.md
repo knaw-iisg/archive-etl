@@ -41,6 +41,15 @@ finding aid (`ARCH00031`), processed in well under a second.
 archive-etl: EAD's `langmaterial` describes the archived materials'
 languages, not the finding-aid text's own language.
 
+**Covers what archive-etl's MARC adds at collection level**, so archive-etl
+can be retired: the top-level record is also typed `rico:RecordSet`, gets
+`iisgv:nativeViewer` from `<eadid>` (the handle URL), and `<processinfo>` /
+`<altformavail>` / `<accessrestrict>` map to `iisgv:actionNote` /
+`iisgv:physicalNote` / `iisgv:access` + `iisgv:accessRestriction`, as MARC
+583 / 530 / 506 did. Note labels in `<head>` ("Access", "Raadpleging", ...)
+are left out of the values. Not carried over: MARC's raw `marc:` control
+fields and the constant `iisgv:location`.
+
 **Known simplification:** text is extracted as plain strings (markup like
 inline `<emph>`/`<num>` is dropped), not as ead2rico's `rdf:XMLLiteral`
 (which preserves inline HTML formatting). Simpler to get right, and what

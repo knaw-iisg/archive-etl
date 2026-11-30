@@ -111,3 +111,44 @@ def test_dao_catalog_and_manifest_links():
     content_urls = list(g.objects(ITEM, SDO.contentUrl))
     assert len(content_urls) == 1
     assert "universalviewer" in str(content_urls[0])
+
+
+def test_notes_drop_head_label():
+    el = _parse(
+        "<ead:prefercite><ead:head>Preferred Citation</ead:head>"
+        "<ead:p>Test Papers, IISH.</ead:p></ead:prefercite>"
+    )
+    g = Graph()
+    map_component(g, ITEM, el)
+
+    assert {str(o) for o in g.objects(ITEM, IISGV.preferCite)} == {"Test Papers, IISH."}
+
+
+def test_accessrestrict_splits_status_and_conditions():
+    el = _parse(
+        "<ead:accessrestrict><ead:head>Access</ead:head>"
+        "<ead:p>Restricted</ead:p>"
+        "<ead:p>Permission needed from the depositor.</ead:p></ead:accessrestrict>"
+    )
+    g = Graph()
+    map_component(g, ITEM, el)
+
+    assert {str(o) for o in g.objects(ITEM, IISGV.access)} == {"Restricted"}
+    assert {str(o) for o in g.objects(ITEM, IISGV.accessRestriction)} == {
+        "Permission needed from the depositor."
+    }
+
+
+def test_processinfo_and_altformavail_get_own_predicates():
+    el = _parse(
+        "<ead:processinfo><ead:head>Processing Information</ead:head>"
+        "<ead:p>Inventory made in 2003.</ead:p></ead:processinfo>"
+        "<ead:altformavail><ead:head>Alternate Form of Material</ead:head>"
+        "<ead:p>Microfilms.</ead:p></ead:altformavail>"
+    )
+    g = Graph()
+    map_component(g, ITEM, el)
+
+    assert {str(o) for o in g.objects(ITEM, IISGV.actionNote)} == {"Inventory made in 2003."}
+    assert {str(o) for o in g.objects(ITEM, IISGV.physicalNote)} == {"Microfilms."}
+    assert (ITEM, SDO.description, None) not in g

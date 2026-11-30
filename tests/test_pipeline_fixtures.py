@@ -103,3 +103,17 @@ def test_deep_nesting_and_digital_objects():
     assert (deep, None, SDO.ArchiveComponent) in g
     assert list(g.objects(deep, IISGV.nativeViewer))
     assert list(g.objects(deep, SDO.contentUrl))
+
+
+def test_top_level_record_set_type_and_native_viewer():
+    """Fields archive-etl used to supply from MARC, now from EAD."""
+    record = load_fixture(FIXTURES_DIR / "ARCH00018.xml")
+    g = Graph()
+    item = process_record(record, g)
+
+    RICO = Namespace("https://www.ica.org/standards/RiC/ontology#")
+    assert (item, None, RICO.RecordSet) in g
+    assert (URIRef(f"{item}#1"), None, RICO.RecordSet) not in g
+
+    viewers = [str(o) for o in g.objects(item, IISGV.nativeViewer)]
+    assert viewers == ["https://hdl.handle.net/10622/ARCH00018"]

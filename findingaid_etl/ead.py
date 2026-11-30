@@ -46,6 +46,27 @@ def text_of(el: etree._Element | None) -> str | None:
     return normalized or None
 
 
+def body_text(el: etree._Element | None) -> str | None:
+    """Like ``text_of``, but skips the element's direct ``<head>`` child.
+
+    IISG's EAD (exported from ArchivesSpace) puts a display label in
+    ``<head>`` on every descriptive note ("Access", "Processing
+    Information", "Raadpleging", ...). Leaving it in produced values like
+    ``"Access Not restricted"``; the label is presentation, not content,
+    and MARC (archive-etl) never carried it.
+    """
+    if el is None:
+        return None
+    parts = [el.text]
+    for child in el:
+        if isinstance(child.tag, str) and etree.QName(child).localname != "head":
+            parts.append(text_of(child))
+        parts.append(child.tail)
+    text = " ".join(p for p in parts if p and p.strip())
+    normalized = " ".join(text.split())
+    return normalized or None
+
+
 def direct_children(el: etree._Element, *local_names: str) -> list[etree._Element]:
     """Direct (non-recursive) children matching any of the given local
     (unprefixed) tag names, in document order."""

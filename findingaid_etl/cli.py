@@ -39,6 +39,7 @@ def build_graph(records) -> Graph:
 
 def stream_records(
     records, out_path: Path, *, batch_size: int, checkpoint_path: Path | None, resuming: bool = False,
+    flush_hooks: list | None = None,
 ) -> tuple[int, int]:
     """Process records in bounded-memory batches, appending each batch's
     triples as N-Triples to ``out_path``. Especially important here: a
@@ -58,14 +59,26 @@ def stream_records(
 
     mode = "a" if resuming else "w"
     with out_path.open(mode, encoding="utf-8") as f:
+
+        def flush_pending() -> None:
+            # Called by the harvester right before it checkpoints a page:
+            # every record up to that checkpoint must be on disk, or a
+            # crash-then-resume from that token loses the unflushed batch.
+            nonlocal batch, total_triples
+            total_triples += flush(batch, f)
+            f.flush()
+            batch = Graph()
+
+        if flush_hooks is not None:
+            flush_hooks.append(flush_pending)
+
         for record in records:
             process_record(record, batch)
             total_records += 1
             if total_records % batch_size == 0:
-                total_triples += flush(batch, f)
-                batch = Graph()
+                flush_pending()
                 print(f"... {total_records} records, {total_triples} triples", file=sys.stderr)
-        total_triples += flush(batch, f)
+        flush_pending()
 
     if checkpoint_path and checkpoint_path.exists():
         checkpoint_path.unlink()
@@ -89,12 +102,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--resume-token", help="Resume a --source oai harvest from this OAI resumptionToken")
     args = parser.parse_args(argv)
 
+    flush_hooks: list = []
+
     if args.source == "fixtures":
         records = _iter_fixture_records(args.record_id)
     else:
         checkpoint_path = args.out.with_suffix(args.out.suffix + ".checkpoint") if args.out else None
 
         def on_page(token: str | None) -> None:
+            for hook in flush_hooks:
+                hook()
             if checkpoint_path and token:
                 checkpoint_path.write_text(token, encoding="utf-8")
 
@@ -110,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
         checkpoint_path = args.out.with_suffix(args.out.suffix + ".checkpoint") if args.source == "oai" else None
         total_records, total_triples = stream_records(
             records, args.out, batch_size=args.batch_size, checkpoint_path=checkpoint_path,
-            resuming=bool(args.resume_token),
+            resuming=bool(args.resume_token), flush_hooks=flush_hooks,
         )
         print(f"Wrote {total_triples} triples from {total_records} records to {args.out}", file=sys.stderr)
         return 0

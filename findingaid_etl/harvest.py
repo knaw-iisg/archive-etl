@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import sys
 import time
 from collections.abc import Iterator
 
@@ -76,12 +77,24 @@ def harvest_records(
         root = parse(resp.content)
         list_records = find(root, "oai:ListRecords")
         if list_records is None:
+            # Normally only a first-page noRecordsMatch. Mid-harvest it means
+            # the rest of the set is silently missing, so say so.
+            error = find(root, "oai:error")
+            detail = f"{error.get('code')}: {(error.text or '').strip()}" if error is not None else "no <ListRecords>"
+            print(f"harvest stopped early ({detail}); last resumptionToken: {resumption_token}", file=sys.stderr)
             return
 
         for record_el in findall(list_records, "oai:record"):
             record = record_from_oai(record_el)
             if record:
                 yield record
+            else:
+                identifier = find(record_el, "oai:header/oai:identifier")
+                status = find(record_el, "oai:header")
+                status = status.get("status") if status is not None else None
+                if status != "deleted":
+                    ident = identifier.text if identifier is not None else "?"
+                    print(f"skipped record without EAD metadata: {ident}", file=sys.stderr)
 
         token_el = find(list_records, "oai:resumptionToken")
         token_text = token_el.text if token_el is not None else None

@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from rdflib import XSD, Graph, Literal, URIRef
 
-from .ead import direct_children, findall, text_of, xlink_attr
+from .ead import body_text, direct_children, findall, text_of, xlink_attr
 from .entities import add_creator, add_subjects
 from .prefixes import IISGV, LOC_ISO639_2, SDO
 
@@ -27,7 +27,8 @@ from .prefixes import IISGV, LOC_ISO639_2, SDO
 # dropped, matching ead2rico's own empty templates for them.
 _SIMPLE_TEXT_PREDICATES = {
     "acqinfo": SDO.description,
-    "altformavail": SDO.description,
+    # archive-etl: MARC 530 (additional physical form) -> iisgv:physicalNote
+    "altformavail": IISGV.physicalNote,
     "arrangement": IISGV.arrangement,
     "bioghist": IISGV.biography,
     "custodhist": SDO.description,
@@ -36,7 +37,8 @@ _SIMPLE_TEXT_PREDICATES = {
     "otherfindaid": SDO.description,
     "phystech": SDO.description,
     "prefercite": IISGV.preferCite,
-    "processinfo": SDO.description,
+    # archive-etl: MARC 583 (action note) -> iisgv:actionNote
+    "processinfo": IISGV.actionNote,
     "relatedmaterial": IISGV.seeAlso,
     "scopecontent": SDO.abstract,
     "separatedmaterial": SDO.description,
@@ -50,13 +52,11 @@ def map_component(g: Graph, subject: URIRef, el) -> None:
         _map_did(g, subject, did[0])
 
     for accessrestrict in direct_children(el, "accessrestrict"):
-        text = text_of(accessrestrict)
-        if text:
-            g.add((subject, IISGV.access, Literal(text)))
+        _map_accessrestrict(g, subject, accessrestrict)
 
     for tag, predicate in _SIMPLE_TEXT_PREDICATES.items():
         for child in direct_children(el, tag):
-            text = text_of(child)
+            text = body_text(child)
             if text:
                 g.add((subject, predicate, Literal(text)))
 
@@ -65,6 +65,25 @@ def map_component(g: Graph, subject: URIRef, el) -> None:
 
     for daogrp in direct_children(el, "daogrp", "dao"):
         _map_digital_objects(g, subject, daogrp)
+
+
+def _map_accessrestrict(g: Graph, subject: URIRef, el) -> None:
+    """First ``<p>`` -> ``iisgv:access`` (the status: "Not restricted",
+    "Restricted", "Vrij", "Beperkt"); any further ``<p>``s ->
+    ``iisgv:accessRestriction`` (the conditions). Same split archive-etl
+    makes on MARC 506's blank-line-separated text, so the two pipelines
+    produce the same shape. Without ``<p>`` children, the whole body (minus
+    ``<head>``) is the access status.
+    """
+    paragraphs = [t for t in (text_of(p) for p in direct_children(el, "p")) if t]
+    if not paragraphs:
+        text = body_text(el)
+        if text:
+            g.add((subject, IISGV.access, Literal(text)))
+        return
+    g.add((subject, IISGV.access, Literal(paragraphs[0])))
+    if len(paragraphs) > 1:
+        g.add((subject, IISGV.accessRestriction, Literal(" ".join(paragraphs[1:]))))
 
 
 def _map_did(g: Graph, subject: URIRef, did_el) -> None:

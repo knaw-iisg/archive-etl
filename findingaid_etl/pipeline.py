@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from rdflib import RDF, Graph, URIRef
+from rdflib import RDF, XSD, Graph, Literal, URIRef
 
 from . import nde_ap
 from .component import map_component
 from .components import walk_dsc
 from .context import mint_id
 from .ead import find
-from .prefixes import COLLECTION, SDO
+from .prefixes import COLLECTION, IISGV, RICO, SDO
 from .recordsettype import additional_type
 
 _OAI_ID_PREFIX = "oai:socialhistoryservices.org:"
@@ -46,13 +46,28 @@ def process_record(record: dict, g: Graph) -> URIRef | None:
         return item
 
     g.add((item, RDF.type, SDO.ArchiveComponent))
+    # The archive as a whole is a RiC-O record set (as archive-etl types
+    # it). Nested components aren't typed this way: below series level
+    # (files, items) they're records, not record sets.
+    g.add((item, RDF.type, RICO.RecordSet))
     rdf_type = additional_type(archdesc.get("level"))
     if rdf_type is not None:
         g.add((item, SDO.additionalType, rdf_type))
 
+    _add_native_viewer(g, item, ead_root)
     map_component(g, item, archdesc)
     walk_dsc(g, archdesc, str(item))
 
     nde_ap.enrich(item, record, g)
 
     return item
+
+
+def _add_native_viewer(g: Graph, item: URIRef, ead_root) -> None:
+    """The finding aid's persistent handle URL (``<eadid>``, e.g.
+    ``https://hdl.handle.net/10622/ARCH00018``) -> ``iisgv:nativeViewer``,
+    the link-out archive-etl took from MARC 902."""
+    eadid = find(ead_root, "ead:eadheader/ead:eadid")
+    url = (eadid.text or "").strip() if eadid is not None else ""
+    if url.startswith(("http://", "https://")):
+        g.add((item, IISGV.nativeViewer, Literal(url, datatype=XSD.anyURI)))
