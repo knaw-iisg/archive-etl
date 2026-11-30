@@ -1,12 +1,12 @@
 **
 !Dockerfile
 !pyproject.toml
-!findingaid_etl/
-!findingaid_etl/**
+!archive_etl/
+!archive_etl/**
 !static/
-!static/findingaid/
-!static/findingaid/sourceData/
-!static/findingaid/sourceData/*.xml
+!static/archive/
+!static/archive/sourceData/
+!static/archive/sourceData/*.xml
 !tests/
 !tests/**
 **/__pycache__

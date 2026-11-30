@@ -16,7 +16,7 @@ class OfflineSocket:
     def __init__(self, *args, **kwargs):
         raise RuntimeError('Network access forbidden in offline CLI tests')
 socket.socket = OfflineSocket
-from findingaid_etl.cli import main
+from archive_etl.cli import main
 raise SystemExit(main())
 """
 

@@ -7,8 +7,8 @@ from lxml import etree
 from rdflib import Graph, URIRef
 from rdflib.namespace import Namespace
 
-from findingaid_etl.component import map_component
-from findingaid_etl.ead import text_of
+from archive_etl.component import map_component
+from archive_etl.ead import text_of
 
 SDO = Namespace("https://schema.org/")
 IISGV = Namespace("https://iisg.amsterdam/vocab/")

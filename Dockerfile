@@ -10,9 +10,9 @@ ENV PYTHONUNBUFFERED=1 \
     HOME=/tmp
 WORKDIR /app
 COPY pyproject.toml ./
-COPY findingaid_etl ./findingaid_etl
+COPY archive_etl ./archive_etl
 # Preserve the CLI's source-relative fixture lookup.
-COPY static/findingaid/sourceData/*.xml ./static/findingaid/sourceData/
+COPY static/archive/sourceData/*.xml ./static/archive/sourceData/
 RUN python -m pip install --no-cache-dir -e . \
     && mkdir -p /work/output \
     && chown -R 10001:0 /work && chmod -R g=u /work
@@ -25,5 +25,5 @@ RUN --network=none python -m pytest -q -p no:cacheprovider
 
 FROM base AS runtime
 USER 10001:0
-ENTRYPOINT ["python", "-m", "findingaid_etl.cli"]
+ENTRYPOINT ["python", "-m", "archive_etl.cli"]
 CMD ["--help"]

@@ -6,10 +6,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from findingaid_etl.cli import stream_records
-from findingaid_etl.fixtures import load_fixture
+from archive_etl.cli import stream_records
+from archive_etl.fixtures import load_fixture
 
-FIXTURES_DIR = Path(__file__).resolve().parent.parent / "static" / "findingaid" / "sourceData"
+FIXTURES_DIR = Path(__file__).resolve().parent.parent / "static" / "archive" / "sourceData"
 
 
 def test_page_checkpoint_flushes_pending_records_first(tmp_path: Path):
