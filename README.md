@@ -12,7 +12,9 @@ series/subseries/files/items below it, every level interlinked via
 > the named graph is still `https://iisg.amsterdam/graph/findingaid`. The
 > earlier MARC-based archives pipeline, which held this name before, is now
 > [archive-marc-etl](https://github.com/knaw-iisg/archive-marc-etl) (retired).
-> The collection-level `collection:<id>` IRIs are unchanged from that pipeline.
+> The collection-level `collection:<id>` IRIs are unchanged from that pipeline,
+> and the dataset is again `https://iisg.amsterdam/id/dataset/archive`
+> ("IISH Archives"); this pipeline used `dataset/findingaid` until then.
 
 Property mapping decisions are ported from
 [ivozandhuis/ead2rico](https://github.com/ivozandhuis/ead2rico)'s
@@ -108,7 +110,8 @@ The image follows the same layout as the LDMax-prepared `biblio-etl` and
 `dataverse-etl` images. The complete production command is:
 
 ```sh
-python -m findingaid_etl.cli --source oai --stream --out /work/output/data.nt
+python -m findingaid_etl.cli --source oai --stream --out /work/output/data.nt \
+  --manifest /work/output/completion.json
 ```
 
 The image's entrypoint is `python -m findingaid_etl.cli`, so the Airflow task
@@ -157,14 +160,42 @@ package is private, LDMax needs pull credentials.
 ### Failure behavior
 
 HTTP failures retry five times, then the run fails. Mapping and filesystem
-errors also exit non-zero. A failed stream can leave partial output: do not
-publish it. If OAI returns an error or no `<ListRecords>` mid-harvest, the
-harvester logs `harvest stopped early` with the last resumption token to
-stderr, **but still exits 0**, so successful exit is not proof the full set
-was harvested. `--resume-token` appends to the existing output; a run without
-it overwrites. `--limit`, `--record-id` and `--resume-token` produce partial
-output. An empty export can exit successfully; the shared runner must reject
-empty RDF.
+errors also exit non-zero. A harvest that cannot have covered the whole set
+also fails, with `HarvestIncomplete`:
+
+- OAI returns an error document, or a page without `<ListRecords>`. The one
+  exception is `noRecordsMatch` on the first page of a fresh harvest: an
+  empty set, which exits 0 with empty output.
+- The endpoint repeats a resumption token.
+- `completeListSize` changes during the harvest.
+- At the end, the number of `<record>`s served (deleted ones included) differs
+  from `completeListSize`. A run started with `--resume-token` skips this
+  check, since it only sees the tail of the set.
+
+`--record-id` fails the same way if the record doesn't exist. A failed stream
+can leave partial output: do not publish it. The checkpoint file
+(`data.nt.checkpoint`) then holds the last good resumption token, and the error
+message gives the matching `--resume-token`. `--resume-token` appends to the
+existing output; a run without it overwrites.
+
+`--manifest PATH` writes a JSON completion manifest after a successful run:
+
+```json
+{"complete": true, "source": "oai", "record_count": 5557,
+ "expected_records": 5557, "mapped_records": 5556, "limited": false,
+ "guard": "archive-etl-oai-v1"}
+```
+
+(A full harvest on 2026-11-30.) `record_count` is every record the endpoint
+served and is what's checked against `completeListSize`; `mapped_records` can
+be lower, because records without EAD metadata are skipped (that day,
+`ARCH04804`).
+
+`complete` is true only for a full `--source oai` harvest that reached the end
+of the set, without `--limit`, `--record-id` or `--resume-token`. A failed run
+writes no manifest and removes any old one at that path. LDMax's runtime reads
+`/work/output/completion.json` to label a distribution complete or partial.
+An empty export can exit successfully; the shared runner must reject empty RDF.
 
 The LDMax dataset slug and the Airflow DAG entry are still to be arranged
 with LDMax (in `ldmax-etl`); nothing in this repository activates

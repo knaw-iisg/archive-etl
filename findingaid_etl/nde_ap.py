@@ -3,10 +3,11 @@ top-level record (not to every nested component -- see the plan: components
 get structural ``sdo:isPartOf`` to their parent, but dataset-registration
 properties belong to the record as a whole).
 
-Same pattern as ``archive-marc-etl``'s ``nde_ap.py``. ``dataset:findingaid`` is
-kept distinct from archive-marc-etl's ``dataset:archive``: these are two
-independently harvestable OAI metadata formats/sets, each a legitimate
-separate dataset, not the same one described twice.
+Same pattern as ``archive-marc-etl``'s ``nde_ap.py``, and the same dataset:
+``dataset:archive``, IISG's archives. Until 2026-11-30 this pipeline used a
+separate ``dataset:findingaid``, because the MARC pipeline published
+``dataset:archive`` alongside it. With that pipeline retired, this one is the
+archives dataset, and reusing its IRI keeps existing links to it working.
 """
 
 from __future__ import annotations
@@ -16,18 +17,18 @@ from rdflib.namespace import XSD
 
 from .prefixes import DATASET, SDO
 
-DATASET_IRI = DATASET["findingaid"]
+DATASET_IRI = DATASET["archive"]
 
 
 def _emit_dataset_description(g: Graph) -> None:
     if (DATASET_IRI, RDF.type, SDO.Dataset) in g:
         return
     g.add((DATASET_IRI, RDF.type, SDO.Dataset))
-    g.add((DATASET_IRI, SDO.name, Literal("IISG Vindhulpmiddelen", lang="nl")))
-    g.add((DATASET_IRI, SDO.name, Literal("IISH Finding Aids", lang="en")))
+    g.add((DATASET_IRI, SDO.name, Literal("IISG Archieven", lang="nl")))
+    g.add((DATASET_IRI, SDO.name, Literal("IISH Archives", lang="en")))
     g.add((DATASET_IRI, SDO.description, Literal(
-        "Archiefinventarissen (vindhulpmiddelen) van het Internationaal Instituut "
-        "voor Sociale Geschiedenis (IISG).", lang="nl",
+        "Archiefbeschrijvingen van het Internationaal Instituut voor Sociale "
+        "Geschiedenis (IISG), met hun volledige archiefinventarissen.", lang="nl",
     )))
     # TODO(IISG): sdo:license, sdo:includedInDataCatalog, sdo:accessRights --
     # same open question as archive-marc-etl/biblio-etl's dataset nodes.

@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 from lxml import etree
-from rdflib import Graph, URIRef
+from rdflib import Literal, Graph, URIRef
 from rdflib.namespace import XSD, Namespace
 
 from findingaid_etl.ead import COMPONENT_TAGS, NS
@@ -87,7 +87,11 @@ def test_nde_ap_dataset_link_and_typed_sd_date_published():
     g = Graph()
     item = process_record(record, g)
 
-    assert (item, SDO.isPartOf, URIRef("https://iisg.amsterdam/id/dataset/findingaid")) in g
+    assert (item, SDO.isPartOf, URIRef("https://iisg.amsterdam/id/dataset/archive")) in g
+    dataset = URIRef("https://iisg.amsterdam/id/dataset/archive")
+    assert (dataset, SDO.name, Literal("IISH Archives", lang="en")) in g
+    assert (URIRef("https://iisg.amsterdam/id/dataset/findingaid"), None, None) not in g
+    assert (None, None, URIRef("https://iisg.amsterdam/id/dataset/findingaid")) not in g
     dates = list(g.objects(item, SDO.sdDatePublished))
     assert dates
     assert dates[0].datatype == XSD.dateTime

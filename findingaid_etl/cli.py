@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import itertools
+import json
 import sys
 from pathlib import Path
 
@@ -100,6 +101,11 @@ def main(argv: list[str] | None = None) -> int:
                          help="Records per flush in --stream mode (default: 20 -- lower than the other "
                               "repos' default since individual finding aids can already be very large)")
     parser.add_argument("--resume-token", help="Resume a --source oai harvest from this OAI resumptionToken")
+    parser.add_argument("--manifest", type=Path,
+                         help="After a successful run, write a JSON completion manifest here. Its \"complete\" "
+                              "is true only for a full --source oai harvest that reached the end of the set "
+                              "(no --limit/--record-id/--resume-token) with the record count matching the "
+                              "endpoint's completeListSize")
     args = parser.parse_args(argv)
 
     if args.stream and not args.out:
@@ -109,7 +115,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be positive")
 
+    if args.manifest and args.manifest.exists():
+        args.manifest.unlink()  # never leave a previous run's manifest behind
+
     flush_hooks: list = []
+    stats: dict = {}
 
     if args.source == "fixtures":
         records = _iter_fixture_records(args.record_id)
@@ -123,7 +133,9 @@ def main(argv: list[str] | None = None) -> int:
                 checkpoint_path.write_text(token, encoding="utf-8")
 
         identifier = f"oai:socialhistoryservices.org:10622/{args.record_id}" if args.record_id else None
-        records = harvest.harvest_records(identifier=identifier, resume_token=args.resume_token, on_page=on_page)
+        records = harvest.harvest_records(
+            identifier=identifier, resume_token=args.resume_token, on_page=on_page, stats=stats,
+        )
 
     if args.limit:
         records = itertools.islice(records, args.limit)
@@ -135,6 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             resuming=bool(args.resume_token), flush_hooks=flush_hooks,
         )
         print(f"Wrote {total_triples} triples from {total_records} records to {args.out}", file=sys.stderr)
+        _write_manifest(args, stats, total_records)
         return 0
 
     g = build_graph(records)
@@ -146,7 +159,25 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print(turtle)
 
+    _write_manifest(args, stats, None)
     return 0
+
+
+def _write_manifest(args, stats: dict, mapped_records: int | None) -> None:
+    if not args.manifest:
+        return
+    partial = bool(args.limit or args.record_id or args.resume_token)
+    complete = args.source == "oai" and not partial and stats.get("reached_end") is True
+    manifest = {
+        "complete": complete,
+        "source": args.source,
+        "record_count": stats.get("record_count"),
+        "expected_records": stats.get("expected_records"),
+        "mapped_records": mapped_records,
+        "limited": partial,
+        "guard": "archive-etl-oai-v1",
+    }
+    args.manifest.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
