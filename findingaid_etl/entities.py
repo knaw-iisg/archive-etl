@@ -6,7 +6,7 @@ No authority ids are minted -- the sampled records carry ``source="ingest"``
 on these elements but not the ``@authfilenumber`` ead2rico's
 ``set-authorityURI`` template requires to build a real authority IRI, so
 there's nothing usable to mint from (tracked as a follow-up, same category
-as archive-etl's creator/authority gaps).
+as archive-marc-etl's creator/authority gaps).
 """
 
 from __future__ import annotations

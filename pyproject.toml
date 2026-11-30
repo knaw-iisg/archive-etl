@@ -1,5 +1,5 @@
 [project]
-name = "findingaid-etl"
+name = "archive-etl"
 version = "0.1.0"
 description = "IISG finding-aid metadata ETL: EAD/OAI-PMH -> RDF"
 requires-python = ">=3.10"

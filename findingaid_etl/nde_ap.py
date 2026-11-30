@@ -3,8 +3,8 @@ top-level record (not to every nested component -- see the plan: components
 get structural ``sdo:isPartOf`` to their parent, but dataset-registration
 properties belong to the record as a whole).
 
-Same pattern as ``archive-etl``'s ``nde_ap.py``. ``dataset:findingaid`` is
-kept distinct from archive-etl's ``dataset:archive``: these are two
+Same pattern as ``archive-marc-etl``'s ``nde_ap.py``. ``dataset:findingaid`` is
+kept distinct from archive-marc-etl's ``dataset:archive``: these are two
 independently harvestable OAI metadata formats/sets, each a legitimate
 separate dataset, not the same one described twice.
 """
@@ -30,7 +30,7 @@ def _emit_dataset_description(g: Graph) -> None:
         "voor Sociale Geschiedenis (IISG).", lang="nl",
     )))
     # TODO(IISG): sdo:license, sdo:includedInDataCatalog, sdo:accessRights --
-    # same open question as archive-etl/biblio-etl's dataset nodes.
+    # same open question as archive-marc-etl/biblio-etl's dataset nodes.
 
 
 def enrich(item: URIRef, record: dict, g: Graph, *, dataset_iri: URIRef = DATASET_IRI) -> None:

@@ -5,7 +5,7 @@ the top-level record (``pipeline.py``) and every nested component
 common set of descriptive ("non-did") elements at every level.
 
 Property choices are ported from ead2rico's ``sdo/xsl/did.xsl`` and
-``sdo/xsl/non-did.xsl``, preferring archive-etl's existing ``iisgv:``
+``sdo/xsl/non-did.xsl``, preferring archive-marc-etl's existing ``iisgv:``
 predicates over ead2rico's schema.org-only choices where a direct analog
 already exists (e.g. ``iisgv:arrangement`` instead of a generic
 ``sdo:description``), so the two IISG datasets stay consistent for
@@ -27,7 +27,7 @@ from .prefixes import IISGV, LOC_ISO639_2, SDO
 # dropped, matching ead2rico's own empty templates for them.
 _SIMPLE_TEXT_PREDICATES = {
     "acqinfo": SDO.description,
-    # archive-etl: MARC 530 (additional physical form) -> iisgv:physicalNote
+    # archive-marc-etl: MARC 530 (additional physical form) -> iisgv:physicalNote
     "altformavail": IISGV.physicalNote,
     "arrangement": IISGV.arrangement,
     "bioghist": IISGV.biography,
@@ -37,7 +37,7 @@ _SIMPLE_TEXT_PREDICATES = {
     "otherfindaid": SDO.description,
     "phystech": SDO.description,
     "prefercite": IISGV.preferCite,
-    # archive-etl: MARC 583 (action note) -> iisgv:actionNote
+    # archive-marc-etl: MARC 583 (action note) -> iisgv:actionNote
     "processinfo": IISGV.actionNote,
     "relatedmaterial": IISGV.seeAlso,
     "scopecontent": SDO.abstract,
@@ -70,7 +70,7 @@ def map_component(g: Graph, subject: URIRef, el) -> None:
 def _map_accessrestrict(g: Graph, subject: URIRef, el) -> None:
     """First ``<p>`` -> ``iisgv:access`` (the status: "Not restricted",
     "Restricted", "Vrij", "Beperkt"); any further ``<p>``s ->
-    ``iisgv:accessRestriction`` (the conditions). Same split archive-etl
+    ``iisgv:accessRestriction`` (the conditions). Same split archive-marc-etl
     makes on MARC 506's blank-line-separated text, so the two pipelines
     produce the same shape. Without ``<p>`` children, the whole body (minus
     ``<head>``) is the access status.
@@ -115,7 +115,7 @@ def _map_did(g: Graph, subject: URIRef, did_el) -> None:
     for repository in direct_children(did_el, "repository"):
         # <repository> commonly nests a <corpname> plus a full postal
         # <address> block; the institution name alone (matching
-        # archive-etl's iisgv:publisher, sourced from MARC 852) is more
+        # archive-marc-etl's iisgv:publisher, sourced from MARC 852) is more
         # useful here than "name + full address" run together.
         corpname = direct_children(repository, "corpname")
         text = text_of(corpname[0]) if corpname else text_of(repository)

@@ -1,0 +1,29 @@
+FROM python:3.12-slim AS base
+
+ARG VCS_REF=local
+ARG SOURCE_URL=https://github.com/knaw-iisg/archive-etl
+LABEL org.opencontainers.image.source=$SOURCE_URL
+LABEL org.opencontainers.image.revision=$VCS_REF
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    HOME=/tmp
+WORKDIR /app
+COPY pyproject.toml ./
+COPY findingaid_etl ./findingaid_etl
+# Preserve the CLI's source-relative fixture lookup.
+COPY static/findingaid/sourceData/*.xml ./static/findingaid/sourceData/
+RUN python -m pip install --no-cache-dir -e . \
+    && mkdir -p /work/output \
+    && chown -R 10001:0 /work && chmod -R g=u /work
+
+FROM base AS test
+RUN python -m pip install --no-cache-dir -e ".[test]"
+COPY tests ./tests
+USER 10001:0
+RUN --network=none python -m pytest -q -p no:cacheprovider
+
+FROM base AS runtime
+USER 10001:0
+ENTRYPOINT ["python", "-m", "findingaid_etl.cli"]
+CMD ["--help"]

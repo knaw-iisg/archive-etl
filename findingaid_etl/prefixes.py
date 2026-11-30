@@ -1,4 +1,4 @@
-"""Namespace/prefix declarations. Reuses archive-etl's ``collection:``/
+"""Namespace/prefix declarations. Reuses archive-marc-etl's ``collection:``/
 ``iisgv:``/``sdo:``/``dataset:`` namespaces so the two datasets interlink
 correctly, and adds the RiC-O record-set-type vocabulary and the Library of
 Congress ISO 639-2 language vocabulary this pipeline also needs."""

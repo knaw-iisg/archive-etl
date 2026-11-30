@@ -106,7 +106,7 @@ def test_deep_nesting_and_digital_objects():
 
 
 def test_top_level_record_set_type_and_native_viewer():
-    """Fields archive-etl used to supply from MARC, now from EAD."""
+    """Fields archive-marc-etl used to supply from MARC, now from EAD."""
     record = load_fixture(FIXTURES_DIR / "ARCH00018.xml")
     g = Graph()
     item = process_record(record, g)

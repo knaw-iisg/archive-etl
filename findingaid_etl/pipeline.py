@@ -16,7 +16,7 @@ _OAI_ID_PREFIX = "oai:socialhistoryservices.org:"
 
 
 def item_iri_from_record(record: dict) -> URIRef | None:
-    """Same identifier convention as archive-etl: ``oai:...:10622/ARCHID``
+    """Same identifier convention as archive-marc-etl: ``oai:...:10622/ARCHID``
     -> ``collection:ARCHID`` -- so both datasets describe the same resource."""
     identifier = record.get("header", {}).get("identifier")
     if not identifier:
@@ -46,7 +46,7 @@ def process_record(record: dict, g: Graph) -> URIRef | None:
         return item
 
     g.add((item, RDF.type, SDO.ArchiveComponent))
-    # The archive as a whole is a RiC-O record set (as archive-etl types
+    # The archive as a whole is a RiC-O record set (as archive-marc-etl types
     # it). Nested components aren't typed this way: below series level
     # (files, items) they're records, not record sets.
     g.add((item, RDF.type, RICO.RecordSet))
@@ -66,7 +66,7 @@ def process_record(record: dict, g: Graph) -> URIRef | None:
 def _add_native_viewer(g: Graph, item: URIRef, ead_root) -> None:
     """The finding aid's persistent handle URL (``<eadid>``, e.g.
     ``https://hdl.handle.net/10622/ARCH00018``) -> ``iisgv:nativeViewer``,
-    the link-out archive-etl took from MARC 902."""
+    the link-out archive-marc-etl took from MARC 902."""
     eadid = find(ead_root, "ead:eadheader/ead:eadid")
     url = (eadid.text or "").strip() if eadid is not None else ""
     if url.startswith(("http://", "https://")):
