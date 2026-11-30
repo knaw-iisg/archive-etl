@@ -10,10 +10,10 @@ from pathlib import Path
 import pytest
 from lxml import etree
 
-from findingaid_etl import cli, harvest
-from findingaid_etl.ead import NS
+from archive_etl import cli, harvest
+from archive_etl.ead import NS
 
-FIXTURE = Path(__file__).resolve().parent.parent / "static" / "findingaid" / "sourceData" / "ARCH00022.xml"
+FIXTURE = Path(__file__).resolve().parent.parent / "static" / "archive" / "sourceData" / "ARCH00022.xml"
 OAI = NS["oai"]
 
 

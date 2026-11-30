@@ -1,4 +1,4 @@
-"""Command-line entry point: ``python -m findingaid_etl.cli``."""
+"""Command-line entry point: ``python -m archive_etl.cli``."""
 
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from .fixtures import load_fixture
 from .pipeline import process_record
 from .prefixes import DEFAULT_GRAPH, NAMESPACE_BINDINGS
 
-FIXTURES_DIR = Path(__file__).resolve().parent.parent / "static" / "findingaid" / "sourceData"
+FIXTURES_DIR = Path(__file__).resolve().parent.parent / "static" / "archive" / "sourceData"
 
 
 def _iter_fixture_records(record_id: str | None):

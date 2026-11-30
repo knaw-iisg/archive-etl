@@ -1,4 +1,4 @@
-"""Runs every static/findingaid/sourceData fixture through the full pipeline.
+"""Runs every static/archive/sourceData fixture through the full pipeline.
 
 Given output size (up to ~9500 triples for the largest fixture), assertions
 are structural rather than full-output diffing.
@@ -13,11 +13,11 @@ from lxml import etree
 from rdflib import Literal, Graph, URIRef
 from rdflib.namespace import XSD, Namespace
 
-from findingaid_etl.ead import COMPONENT_TAGS, NS
-from findingaid_etl.fixtures import load_fixture
-from findingaid_etl.pipeline import process_record
+from archive_etl.ead import COMPONENT_TAGS, NS
+from archive_etl.fixtures import load_fixture
+from archive_etl.pipeline import process_record
 
-FIXTURES_DIR = Path(__file__).resolve().parent.parent / "static" / "findingaid" / "sourceData"
+FIXTURES_DIR = Path(__file__).resolve().parent.parent / "static" / "archive" / "sourceData"
 SDO = Namespace("https://schema.org/")
 IISGV = Namespace("https://iisg.amsterdam/vocab/")
 

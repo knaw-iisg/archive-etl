@@ -1,6 +1,6 @@
 """OAI-PMH harvesting of IISG's EAD finding aids, producing the same
 ``{"header": ..., "ead": <element>}`` shape used by
-``static/findingaid/sourceData/*.xml`` fixtures via ``ead.record_from_oai``."""
+``static/archive/sourceData/*.xml`` fixtures via ``ead.record_from_oai``."""
 
 from __future__ import annotations
 

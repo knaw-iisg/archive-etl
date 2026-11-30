@@ -47,9 +47,9 @@ jobs:
             docker buildx build --platform "linux/$ARCH" --target test --build-arg VCS_REF="$GITHUB_SHA" --build-arg SOURCE_URL="https://github.com/$GITHUB_REPOSITORY" --output type=cacheonly .
             docker buildx build --platform "linux/$ARCH" --target runtime --build-arg VCS_REF="$GITHUB_SHA" --build-arg SOURCE_URL="https://github.com/$GITHUB_REPOSITORY" --load -t "archive-etl:$ARCH" .
             docker run --rm --platform "linux/$ARCH" --network none --read-only --tmpfs /tmp --tmpfs /work/output:uid=10001,gid=0,mode=0770 \
-              --user 10001:0 --entrypoint python "archive-etl:$ARCH" -m findingaid_etl.cli --source fixtures --stream --out /work/output/data.nt
+              --user 10001:0 --entrypoint python "archive-etl:$ARCH" -m archive_etl.cli --source fixtures --stream --out /work/output/data.nt
             docker run --rm --platform "linux/$ARCH" --network none --read-only --tmpfs /tmp --tmpfs /work/output:uid=50000,gid=0,mode=0770 \
-              --user 50000:0 --entrypoint python "archive-etl:$ARCH" -m findingaid_etl.cli --source fixtures --stream --out /work/output/data.nt
+              --user 50000:0 --entrypoint python "archive-etl:$ARCH" -m archive_etl.cli --source fixtures --stream --out /work/output/data.nt
           done
 
       - name: Publish to GHCR

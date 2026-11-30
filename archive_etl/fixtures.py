@@ -1,4 +1,4 @@
-"""Loading ``static/findingaid/sourceData/*.xml`` fixtures -- each a cached
+"""Loading ``static/archive/sourceData/*.xml`` fixtures -- each a cached
 ``GetRecord``/``metadataPrefix=ead`` OAI-PMH response."""
 
 from __future__ import annotations
