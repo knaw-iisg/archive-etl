@@ -102,6 +102,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--resume-token", help="Resume a --source oai harvest from this OAI resumptionToken")
     args = parser.parse_args(argv)
 
+    if args.stream and not args.out:
+        parser.error("--stream requires --out")
+    if args.batch_size < 1:
+        parser.error("--batch-size must be positive")
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be positive")
+
     flush_hooks: list = []
 
     if args.source == "fixtures":
@@ -122,8 +129,6 @@ def main(argv: list[str] | None = None) -> int:
         records = itertools.islice(records, args.limit)
 
     if args.stream:
-        if not args.out:
-            parser.error("--stream requires --out")
         checkpoint_path = args.out.with_suffix(args.out.suffix + ".checkpoint") if args.source == "oai" else None
         total_records, total_triples = stream_records(
             records, args.out, batch_size=args.batch_size, checkpoint_path=checkpoint_path,

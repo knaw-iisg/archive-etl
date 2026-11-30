@@ -53,7 +53,7 @@ def body_text(el: etree._Element | None) -> str | None:
     ``<head>`` on every descriptive note ("Access", "Processing
     Information", "Raadpleging", ...). Leaving it in produced values like
     ``"Access Not restricted"``; the label is presentation, not content,
-    and MARC (archive-etl) never carried it.
+    and MARC (archive-marc-etl) never carried it.
     """
     if el is None:
         return None

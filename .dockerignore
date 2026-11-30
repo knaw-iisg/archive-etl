@@ -1,0 +1,15 @@
+**
+!Dockerfile
+!pyproject.toml
+!findingaid_etl/
+!findingaid_etl/**
+!static/
+!static/findingaid/
+!static/findingaid/sourceData/
+!static/findingaid/sourceData/*.xml
+!tests/
+!tests/**
+**/__pycache__
+**/*.pyc
+.env
+.env.*
