@@ -11,6 +11,7 @@ ID = BASE + "id/"
 COLLECTION = Namespace(ID + "collection/")
 IISGV = Namespace(BASE + "vocab/")
 DATASET = Namespace(ID + "dataset/")
+ARCHIVE_NAME = Namespace(ID + "archive-name/")  # linked names; shared with authorities-etl
 
 SDO = Namespace("https://schema.org/")
 RICO = Namespace("https://www.ica.org/standards/RiC/ontology#")
@@ -23,6 +24,7 @@ NAMESPACE_BINDINGS = {
     "collection": COLLECTION,
     "iisgv": IISGV,
     "dataset": DATASET,
+    "archive-name": ARCHIVE_NAME,
     "sdo": SDO,
     "rico": RICO,
     "ricrst": RICO_RECORD_SET_TYPES,

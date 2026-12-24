@@ -62,6 +62,18 @@ can be retired: the top-level record is also typed `rico:RecordSet`, gets
 are left out of the values. Not carried over: MARC's raw `marc:` control
 fields and the constant `iisgv:location`.
 
+**Names are shared resources.** Each creator (`<origination>`) and access point
+(`<controlaccess>`) becomes `archive-name:<key>`
+(`https://iisg.amsterdam/id/archive-name/persname-5c07f0690b03395b` for "Marx, Karl"),
+not a blank node. The key is the EAD element plus the exact heading, which is how
+ArchivesSpace's exporter writes an agent or subject record, so the same name in several
+archives is one resource. [authorities-etl](https://github.com/knaw-iisg/authorities-etl)
+publishes links on the same IRIs (IISG authority, VIAF, Wikidata, AAT, each with PROV-O
+provenance), so merging the graphs links the archives to those. The key function lives in
+both repos (`archive_etl/archive_names.py`, `authorities_etl/archive_names/keys.py`);
+both test suites pin the same test vectors. The heading is `sdo:name "…"@und`, as in
+authorities-etl.
+
 **Known simplification:** text is extracted as plain strings (markup like
 inline `<emph>`/`<num>` is dropped), not as ead2rico's `rdf:XMLLiteral`
 (which preserves inline HTML formatting). Simpler to get right, and what
@@ -102,6 +114,7 @@ python -m archive_etl.cli --source oai --record-id ARCH00018
 - `archive_etl/components.py` -- recursive `<c>`/`<c01>`-`<c12>` walker,
   hierarchical fragment-id minting.
 - `archive_etl/entities.py` -- creator/subject name entities.
+- `archive_etl/archive_names.py` -- `archive-name:<key>` IRIs for those names (shared with authorities-etl).
 - `archive_etl/recordsettype.py` -- `@level` -> RiC-O record-set-type IRI.
 - `archive_etl/nde_ap.py` -- top-level-record-only NDE AP enrichment.
 - `archive_etl/harvest.py` -- OAI-PMH client (`metadataPrefix=ead`);
